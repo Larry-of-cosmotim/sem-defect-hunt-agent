@@ -1,0 +1,1181 @@
+[
+ {
+  "case": "locate",
+  "seed": 0,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 0,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 14.3,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 0,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 11.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 1,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 1,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.6,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 1,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 10.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 2,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 2,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.6,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 2,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 12.1,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 3,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 3,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.6,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 3,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 11.3,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 4,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 4,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.6,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "locate",
+  "seed": 4,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 10.1,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 0,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 0,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 5.8,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 0,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 13.6,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 1,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 1,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 5.9,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 1,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 14.6,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 2,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 2,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 5.8,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 2,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 17.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 3,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 3,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 5.9,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 3,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 15.1,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 4,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 4,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 5.8,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "measure",
+  "seed": 4,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 15.9,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "measure{\"kind\": \"diameter\"}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 0,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 0,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 5.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 0,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 14.3,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 1,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 1,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 5.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 1,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 13.1,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 2,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 2,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 5.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 2,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 14.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 3,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 3,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 5.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 3,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 14.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 4,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 4,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 5.2,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "phantom",
+  "seed": 4,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 11.7,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 0,
+  "model": "scripted",
+  "correct": false,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 3}",
+   "inspect{\"candidate_id\": 1}",
+   "submit{\"candidate_id\": 1}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 0,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.3,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 0,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 13.9,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 1,
+  "model": "scripted",
+  "correct": false,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 7,
+  "errors": 0,
+  "writes": 64,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 4}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 1,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.4,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 8}",
+   "submit{\"candidate_id\": 8}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 1,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 10.9,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 8}",
+   "submit{\"candidate_id\": 8}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 2,
+  "model": "scripted",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 7,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 2}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 3}",
+   "submit{\"candidate_id\": 3}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 2,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.4,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 3}",
+   "submit{\"candidate_id\": 3}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 2,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 13.1,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "status{}",
+   "inspect{\"candidate_id\": 3}",
+   "submit{\"candidate_id\": 3}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 3,
+  "model": "scripted",
+  "correct": false,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 6,
+  "errors": 0,
+  "writes": 63,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 3,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.4,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 3}",
+   "submit{\"candidate_id\": 3}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 3,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 11.3,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 3}",
+   "submit{\"candidate_id\": 3}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 4,
+  "model": "scripted",
+  "correct": false,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 7,
+  "errors": 0,
+  "writes": 64,
+  "model_s": 0.0,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 4}",
+   "inspect{\"candidate_id\": 1}",
+   "inspect{\"candidate_id\": 2}",
+   "submit{\"candidate_id\": 2}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 4,
+  "model": "gemma4:e4b",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 4.4,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 5}",
+   "submit{\"candidate_id\": 5}"
+  ]
+ },
+ {
+  "case": "no-hint",
+  "seed": 4,
+  "model": "claude-haiku-5-5",
+  "correct": true,
+  "answered": true,
+  "stopped": "submitted",
+  "steps": 5,
+  "errors": 0,
+  "writes": 62,
+  "model_s": 10.5,
+  "calls": [
+   "read_task{}",
+   "prepare{}",
+   "survey{}",
+   "inspect{\"candidate_id\": 5}",
+   "submit{\"candidate_id\": 5}"
+  ]
+ }
+]

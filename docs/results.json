@@ -1,0 +1,50 @@
+{
+  "code": "[CODE LINK]",
+  "rows": [
+    [
+      "Particle diameter",
+      "6 in a row since the centring fix",
+      921.63
+    ],
+    [
+      "Pad crack",
+      "7 in a row",
+      894.38
+    ],
+    [
+      "Etched square",
+      "8 in a row",
+      666.14
+    ],
+    [
+      "Unetched square",
+      "9 in a row",
+      622.47
+    ],
+    [
+      "Loose particle",
+      "11 of the last 12",
+      525.91
+    ],
+    [
+      "Gap particle",
+      "7 of 16 since the new focus method",
+      null
+    ],
+    [
+      "Wire short",
+      "Planted defects only",
+      null
+    ],
+    [
+      "Wire break",
+      "Planted defects only",
+      null
+    ],
+    [
+      "Pillar angle",
+      "No readable wall yet",
+      null
+    ]
+  ]
+}

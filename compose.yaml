@@ -1,0 +1,7 @@
+services:
+  sem:
+    build: .
+    image: semhunt
+    init: true
+    volumes:
+      - .:/app

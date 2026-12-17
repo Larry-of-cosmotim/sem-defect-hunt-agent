@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "semhunt"
+version = "0.1.0"
+description = "Reusable tools for the Universal SEM Defect Hunt challenge"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.13",
+  "pillow>=10",
+  "semtwin @ git+https://github.com/daguiam/semtwin-hackathon@312fc7edfb21b2cc2cda5d28559620b34bf6c2ba",
+]
+
+[project.optional-dependencies]
+agents = ["semtwin[mcp,gym] @ git+https://github.com/daguiam/semtwin-hackathon@312fc7edfb21b2cc2cda5d28559620b34bf6c2ba"]
+vision = [
+    "scikit-learn>=1.10.0",
+    "torch>=2.15.0",
+    "transformers>=5.27.1",
+]
+
+[project.scripts]
+semhunt = "semhunt.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/semhunt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: takes more than about 2 s (full agent runs, replays of real surveys)"]
+addopts = "-m 'not slow'"

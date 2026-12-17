@@ -1,0 +1,147 @@
+1
+00:00:00,000 --> 00:00:04,000
+How long is one side of this
+unetched square? Our agent has to
+
+2
+00:00:04,000 --> 00:00:06,120
+find it and measure it using a
+
+3
+00:00:06,120 --> 00:00:07,960
+simulated scanning electron
+microscope.
+
+4
+00:00:07,960 --> 00:00:12,480
+A small language model runs locally.
+It reads text reports and chooses
+
+5
+00:00:12,480 --> 00:00:17,200
+the next tool. Python controls the
+microscope and analyses the images.
+
+6
+00:00:17,200 --> 00:00:21,280
+First, the software levels the stage
+and resets the beam shift. That
+
+7
+00:00:21,280 --> 00:00:24,960
+makes positions in the image agree
+with stage coordinates.
+
+8
+00:00:24,960 --> 00:00:28,400
+Here are the twenty overlapping
+fields from our survey. The detector
+
+9
+00:00:28,400 --> 00:00:32,160
+looks for squares inside the lens
+and ranks the candidates.
+
+10
+00:00:32,160 --> 00:00:33,840
+The model chooses which candidate to
+
+11
+00:00:33,840 --> 00:00:38,120
+inspect. We zoom in on the square
+and bring it back into focus.
+
+12
+00:00:38,120 --> 00:00:42,320
+Noise can look like fine detail. To
+judge focus, the software estimates
+
+13
+00:00:42,320 --> 00:00:45,720
+how much edge strength noise alone
+would produce.
+
+14
+00:00:45,720 --> 00:00:50,240
+Three more scans give a side length
+of twenty one point four zero
+
+15
+00:00:50,240 --> 00:00:54,400
+micrometres. The spread is just zero
+point two four percent. That tells
+
+16
+00:00:54,400 --> 00:00:56,720
+us about repeatability, not
+accuracy.
+
+17
+00:00:56,720 --> 00:01:00,880
+The server accepted our only
+submission, awarding 622.47 points.
+
+18
+00:01:00,880 --> 00:01:03,200
+At measurement, the server clock
+
+19
+00:01:03,200 --> 00:01:07,520
+showed about seventy nine seconds of
+elapsed time.
+
+20
+00:01:07,520 --> 00:01:11,200
+Here is a harder case, from
+practice. Between the sensor
+
+21
+00:01:11,200 --> 00:01:13,400
+fingers, a particle appears as a
+
+22
+00:01:13,400 --> 00:01:17,680
+bright streak that rotates as focus
+changes. That is astigmatism.
+
+23
+00:01:17,680 --> 00:01:21,760
+The agent corrects both stigmator
+axes on the particle itself. Once
+
+24
+00:01:21,760 --> 00:01:23,600
+about four percent was left,
+
+25
+00:01:23,600 --> 00:01:26,440
+practice answers were accepted as
+sharp.
+
+26
+00:01:26,440 --> 00:01:30,800
+The model cannot command a move
+towards the lens. Only a guarded
+
+27
+00:01:30,800 --> 00:01:32,240
+routine can approach after
+
+28
+00:01:32,240 --> 00:01:35,400
+estimating clearance. A touch alarm
+stops operation.
+
+29
+00:01:35,400 --> 00:01:39,640
+So far, five scored tasks are
+solved, for 3631 points. Charging
+
+30
+00:01:39,640 --> 00:01:42,320
+samples shift the image, and we now
+
+31
+00:01:42,320 --> 00:01:47,560
+correct for that too. The wire and
+pillar tasks are still open.
