@@ -39,7 +39,7 @@ Wire short | Planted defects only | 0.00
 Wire break | Planted defects only | 0.00
 Pillar angle | No readable wall yet | 0.00
 
-Code: [CODE LINK]
+Code: https://github.com/Larry-of-cosmotim/sem-defect-hunt-agent
 <!-- end -->
 
 Practice earns no points, and the counts come from successive code versions, so they are not success rates of the final code. Operators: Yitian (unetched square), sem-agent (particle-find; first tries of the rest) and sem-agent-2 (gap particle, etched square, pad crack, particle diameter). All scored runs used the same agent and model; only the best score per task counts.
