@@ -20,4 +20,4 @@ The agent corrects both stigmator axes on the particle itself. Once about four p
 
 The model cannot command a move towards the lens. Only a guarded routine can approach after estimating clearance. A touch alarm stops operation.
 
-Five scored tasks are solved, for {total} points. Our scored gap particle was refused as not sharp: its beam was twice as astigmatic as in practice. Charging samples shift the image, and we now correct for that too. The wire and pillar tasks are still open.
+Six scored tasks are solved, for {total} points. Our first gap particle answer was refused as not sharp; after a stigmator fix, the second scored eight hundred and sixty. Charging samples shift the image, and we now correct for that too. The wire and pillar tasks are still open.

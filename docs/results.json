@@ -4,17 +4,17 @@
     [
       "Particle diameter",
       "6 in a row since the centring fix",
-      921.63
+      925.81
     ],
     [
       "Pad crack",
       "7 in a row",
-      894.38
+      903.93
     ],
     [
       "Etched square",
       "8 in a row",
-      666.14
+      909.55
     ],
     [
       "Unetched square",
@@ -28,23 +28,23 @@
     ],
     [
       "Gap particle",
-      "7 in a row; scored: not sharp",
-      0
+      "7 in a row",
+      859.85
     ],
     [
       "Wire short",
       "Planted defects only",
-      null
+      0
     ],
     [
       "Wire break",
       "Planted defects only",
-      null
+      0
     ],
     [
       "Pillar angle",
       "No readable wall yet",
-      null
+      0
     ]
   ]
 }
