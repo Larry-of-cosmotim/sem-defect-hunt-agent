@@ -151,6 +151,8 @@ class FakeSession:
             a = np.where(np.hypot(x - t["particle"][0], y - t["particle"][1]) < t["radius"], 0.95, a)
         for ex, ey, er, lv in [] if self.charging() else self.extras:
             a = np.where(np.hypot(x - ex, y - ey) < er, lv, a)
+        if getattr(self, "wire_pattern", None):
+            a = self.wire_pattern(x, y)
         # beam: Gaussian with covariance M M^T, M = angle * (defocus I + astigmatism)
         d = c["focus"] - (c["wd"] + self.SURFACE)
         p, q = (self.ASTIG * (c[k] - s) for k, s in zip(("stigX", "stigY"), t["stig"]))

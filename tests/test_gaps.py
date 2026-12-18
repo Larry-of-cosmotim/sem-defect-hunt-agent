@@ -491,6 +491,8 @@ def test_gap_stigmator_budget(monkeypatch, seconds, actions, cost, frames, reaso
         sweeps.append(start)
         return (focus, (0, 0)), []
 
+    blind = gaps.correct_stigmator                     # the fallback with trial steps, without the known response
+    monkeypatch.setattr(gaps, "correct_stigmator", lambda *a, prior=None, **kw: blind(*a, **kw))
     monkeypatch.setattr(gaps, "true_focus", sweep)
     monkeypatch.setattr(gaps, "blob_shape", lambda img, pixel: (1, 1, 0, 0, 10))
     monkeypatch.setattr(gaps, "blob_axes", lambda img, pixel, centre: img)
@@ -498,7 +500,7 @@ def test_gap_stigmator_budget(monkeypatch, seconds, actions, cost, frames, reaso
     monkeypatch.setattr("semhunt.tune.focus_report", lambda sc, **kw: fine.append(kw) or dict(ok=True, focus=focus))
     scope = SimpleNamespace(c=c, set=set_controls, ro={"frameTime": 2.5, "stage": {"wd": focus - gaps.SURFACE_OFFSET}},
                             limits={k: {"min": -1, "max": 1} for k in c})
-    agent = SimpleNamespace(scope=scope, _grab=grab,
+    agent = SimpleNamespace(scope=scope, _grab=grab, spec=SimpleNamespace(scored=False),
                             _left=lambda: (seconds - cost * len(grabs), actions - len(writes)),
                             log=SimpleNamespace(event=lambda name, **kw: events.append(kw)))
     assert Toolbox._gap_focus(agent)
@@ -560,6 +562,27 @@ def test_last_gap_focus_prefers_edges_once_the_stigmator_is_right(monkeypatch, s
     assert sc.c["focus"] - wd == pytest.approx(want, abs=1e-9) and events[-1][1]["focus_from"] == how
 
 
+@pytest.mark.parametrize("scored", [False, True])
+def test_gap_shape_fallback_is_practice_only_when_stigmator_fails(monkeypatch, scored):
+    from dataclasses import replace
+
+    from semhunt import gaps, tune
+    from semhunt.agent import Toolbox
+    from semhunt.scope import Scope
+
+    sc = Scope(_session())
+    tb = Toolbox(sc, fake_brief())
+    tb.spec = replace(tb.spec, scored=scored)
+    monkeypatch.setattr(tb, "_left", lambda: (400, 90))
+    monkeypatch.setattr(tune, "align_fast", lambda s: {"ok": True})
+    focus = sc.ro["stage"]["wd"] + gaps.SURFACE_OFFSET
+    monkeypatch.setattr(gaps, "true_focus", lambda *a, **k: ((focus, (0, 0)), []))
+    monkeypatch.setattr(gaps, "correct_stigmator",
+                        lambda *a, **k: {"ok": False, "reason": "no usable trial step"})
+
+    assert tb._gap_focus() is (not scored)
+
+
 def test_wide_pitch_comb_is_found_on_the_second_look():
     from semhunt import gaps, regions
 
@@ -588,3 +611,34 @@ def test_search_goes_on_once_after_a_rejected_candidate(monkeypatch):
     tb.tried.add(1)
     assert tb._search_gaps_again({"x": 1., "y": 2.}) and calls == [[(1., 2.)]] and not tb.tried
     assert not tb._search_gaps_again({"x": 1., "y": 2.}) and len(calls) == 1
+
+
+@pytest.mark.parametrize("error", [(.5, .05), (-.85, .6)])
+def test_known_stigmator_response_needs_no_trial_steps(error):
+    """Pairs saturate for strong astigmatism, as on the scored sample of 2026-12-17."""
+    from types import SimpleNamespace
+
+    from semhunt import gaps
+
+    prior = np.array(gaps.STIG_PRIOR)
+    goal, writes = np.array(error), []
+    c = {"stigX": 0., "stigY": 0., "focus": .01}
+    lim = {"min": -1, "max": 1}
+
+    def put(**kw):
+        writes.append(kw)
+        c.update(kw)
+
+    sc = SimpleNamespace(c=c, limits={"stigX": lim, "stigY": lim}, set=put)
+
+    def axes(img, pixel, at):
+        e = np.linalg.inv(prior) @ (goal - [c["stigX"], c["stigY"]]) / 2
+        return tuple(np.sign(c["focus"] - .01) * .06 * np.tanh(np.hypot(*e) / .06) * e / max(np.hypot(*e), 1e-12))
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(gaps, "blob_shape", lambda *a, **k: (1., 1., 0., 0., 20.))
+        mp.setattr(gaps, "blob_axes", axes)
+        look = lambda f: c.update(focus=f) or SimpleNamespace(img=np.zeros((4, 4)), pixel=1e-8)
+        out = gaps.correct_stigmator(sc, look, .01, prior=prior)
+    assert out["ok"] and out["residual"] < .05 and len(writes) <= 5, out
+    assert np.hypot(c["stigX"] - goal[0], c["stigY"] - goal[1]) < .05

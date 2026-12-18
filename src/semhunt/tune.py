@@ -17,10 +17,10 @@ MAX_XY_STEPS = 1.5             # x or y alone, if clearly peaked, may sit this m
 
 
 @contextmanager
-def small_scan(scope, rsize=25):
+def small_scan(scope, rsize=25, *, move=None):
     """Temporarily scan only the centre of the frame, which is much faster."""
     old = {k: scope.c[k] for k in ("reduced", "rsize") if k in scope.c}
-    scope.set(reduced=True, rsize=rsize)
+    scope.set(reduced=True, rsize=rsize, **(move or {}))
     try:
         yield
     finally:

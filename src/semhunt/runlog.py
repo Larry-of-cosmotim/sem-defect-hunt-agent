@@ -26,7 +26,7 @@ class RunLog:
         name = None
         if self.save_frames:
             name = f"{self.n:04d}.png"
-            Image.fromarray(np.asarray(img, np.uint16)).save(self.dir / name, compress_level=1)
+            Image.fromarray(np.asarray(img, np.uint16)).save(self.dir / name, compress_level=0)
         self.n += 1
         self.event("frame", file=name, readouts=readouts)
 

@@ -22,7 +22,8 @@ if __package__:
 else:
     from diameter_calibrate import Stop, alarmed, call, inspect_once
 
-TASKS = {"try-hunt-particle-size": ("diameter", .04, REPORTED_DEFINITION),
+TASKS = {"try-hunt-cone-angle": ("angle", .10, "flat-bse-v1"),
+         "try-hunt-particle-size": ("diameter", .04, REPORTED_DEFINITION),
          "try-hunt-patch-unetched": ("side_length", .03, "brightness")}
 
 
@@ -75,19 +76,29 @@ def run(session, d, log, rows, bisect=False):
     kind, t, definition = TASKS[challenge]
     (log.dir / "brief.json").write_text(json.dumps(d, indent=2))
     tb = Toolbox(Scope(session, log), d, log, allow_scored=False)
-    inspect_once(tb)
-    if kind == "side_length" and not tb._region_bright:
-        raise Stop("not a bright square")
-    start = log.n
-    result = call(tb, "measure", kind=kind)
-    if not result.get("ok") or log.n-start < 3:      # a scan may be retaken while the sample charges
-        raise Stop(f"need three clean scans and a good measurement: {result}")
-    frames = [f"{i:04d}.png" for i in range(log.n-3, log.n)]
-    value = result.get("raw_m", result["value_m"])      # history rows are ratios to the uncorrected fit
+    if kind == "angle":
+        call(tb, "read_task")
+        result = call(tb, "measure_cone")
+        if not result.get("ok") or not result.get("relative", 1) <= .08:
+            raise Stop(f"unverified cone: {result}")
+        value = result["value_rad"]
+        frames = ["cell.npy"]
+    else:
+        inspect_once(tb)
+        if kind == "side_length" and not tb._region_bright:
+            raise Stop("not a bright square")
+        start = log.n
+        result = call(tb, "measure", kind=kind)
+        if not result.get("ok") or log.n-start < 3:      # a scan may be retaken while the sample charges
+            raise Stop(f"need three clean scans and a good measurement: {result}")
+        frames = [f"{i:04d}.png" for i in range(log.n-3, log.n)]
+        value = result.get("raw_m", result["value_m"])      # history rows are ratios to the uncorrected fit
     for remaining in (3, 2, 1):
         prior = analyse(challenge, rows)
         cut = 1 + prior["low"] + (prior["high"]-prior["low"]) / (2 if bisect else remaining+1)
         sent = value*(1-t)*cut
+        if kind == "angle":
+            tb.scope.refresh()
         if alarmed(tb) or not 0 < sent <= value:
             raise Stop("alarm or invalid value")
         row = dict(challenge=challenge, definition=definition, tolerance=t, prior=prior,
@@ -127,7 +138,8 @@ def main(argv=None, client=None):
         d = c.challenge(a.challenge)
         validate(a.challenge, d)
         log = RunLog(f"bracket-{a.challenge}", a.root)
-        result = run(_open(c, a.challenge, True), d, log, rows, a.bisect)
+        session = _open(c, a.challenge, True)
+        result = run(session, d, log, rows, a.bisect)
     print(f"{len(rows)} probes; correction {result['bias']:+.3%} "
           f"[{result['low']:+.3%}, {result['high']:+.3%}]")
     return result

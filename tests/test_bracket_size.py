@@ -72,3 +72,16 @@ def test_square_interval(bias):
     result = b.analyse(task, rows)
     assert result["low"] <= bias <= result["high"]
     assert result["high"]-result["low"] < .001
+
+
+def test_angle_bracket(tmp_path, monkeypatch):
+    from semhunt import cone_collect
+    name = "try-hunt-cone-angle"
+    s, _ = make_fake()
+    s.challenge = json.loads((Path(__file__).parents[1]/"briefs"/(name+".json")).read_text())
+    monkeypatch.setattr(cone_collect, "flat_measure", lambda sc: dict(ok=True, relative=.04, angle=.1))
+    s.submit = lambda value: dict(correct=bool(abs(value/.107-1) <= .10))
+    rows = []
+    result = b.run(s, s.challenge, b.RunLog("bracket-"+name, tmp_path), rows)
+    assert result["low"] <= .07 <= result["high"]
+    assert len(rows) == 3

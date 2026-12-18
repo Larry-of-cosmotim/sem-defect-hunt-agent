@@ -207,7 +207,8 @@ def agent_cmd(a):
         (log.dir / "result.json").write_text(json.dumps(r, indent=2, default=str))
         print(json.dumps(r, indent=2, default=str))
     finally:
-        print("slot:", _release(s, a.challenge, brief.parse(d).answer_type))
+        if not getattr(tb, "alarm", False) and not tb.scope.ro.get("touchAlarm"):
+            print("slot:", _release(s, a.challenge, brief.parse(d).answer_type))
         print("log:", log.dir)
 
 

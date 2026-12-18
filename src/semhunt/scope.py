@@ -109,6 +109,7 @@ class Scope:
         self.ro = r["readouts"]
         if "controls" in r:
             self.c.update(r["controls"])
+        self._frame_time = self.ro.get("frameTime")  # wait returns fresh timing, even after changing dwell
         self._event("wait", seconds=seconds, t=self.ro["t"])
         self._check_alarm()
         return self.ro

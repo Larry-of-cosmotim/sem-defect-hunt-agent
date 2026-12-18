@@ -11,6 +11,7 @@ import io
 import json
 import math
 import re
+import time
 from dataclasses import dataclass, replace
 from statistics import median
 
@@ -273,12 +274,34 @@ class Toolbox:
         self.images: list[bytes] = []
         self.counts = {"calls": 0, "errors": 0}
         self._frame = None
+        self._wall_budget = isinstance(brief, dict) and brief.get("timing") == "wall"
         self._t0 = self._used()
 
     # ------------------------------------------------------------------ schemas
+    def _cone_task(self):
+        return (self.spec.challenge_id in ("try-hunt-cone-angle", "hunt-cone-angle")
+                and self.spec.answer_type == "measure" and self.spec.quantity == "angle")
+
+    def _measure_cone(self):
+        from ..cone_collect import GuardedScope, flat_measure
+        if not self.read or self.scope.writes or self.measure_tries:
+            return self._error("requires fresh cone task after read_task", ["give_up_reason"])
+        self.measure_tries += 1
+        seconds, actions = self._left()
+        self.scope._check_alarm()
+        if seconds < 330 or actions < 145:
+            return self._error("insufficient cone reserve", ["give_up_reason"])
+        self.scope = GuardedScope(self.scope.s, self.log, max_writes=140, max_seconds=515)
+        result = flat_measure(self.scope)
+        if not result.get("ok") or not result.get("relative", math.inf) <= .08:
+            return self._error(result.get("error", "unreliable cone fit"), ["give_up_reason"])
+        self.inspected = dict(ok=True, id=1)
+        self.measured = dict(result, value_rad=result["angle"])
+        return dict(self.measured, id=1, next=["submit"])
+
     def schemas(self):
         kinds = sorted(KINDS)
-        return [
+        schemas = [
             _tool("read_task", "Read the task in plain words: what to find or measure, the tolerance, where to "
                   "look, what to ignore, and the budgets. Call this first."),
             _tool("prepare", "Make the image usable (level the stage, set signal levels, focus). Takes one call. "
@@ -300,6 +323,12 @@ class Toolbox:
                   "checks keep failing, or the budget is nearly spent.",
                   {"text": {"type": "string", "description": "why you stop"}}, ["text"]),
         ]
+        if self._cone_task():
+            schemas = [x for x in schemas if x["function"]["name"] in
+                       ("read_task", "status", "give_up_reason", "submit")]
+            schemas.append(_tool("measure_cone", "Level, survey, inspect and measure pillar taper in radians."))
+        return schemas
+
 
     def tool_names(self):
         return [s["function"]["name"] for s in self.schemas()]
@@ -395,7 +424,8 @@ class Toolbox:
 
     # ------------------------------------------------------------------ budget
     def _used(self):
-        run = None
+        run = self._snapshot = None
+        start = time.monotonic()
         try:
             run = self.scope.budget()
         except Exception:
@@ -404,16 +434,35 @@ class Toolbox:
         a = int(self.scope.writes)
         if run:
             t, a = float(run.get("time_used", t)), max(a, int(run.get("actions_used", a)))
+            if self._wall_budget and run.get("timing", "wall") == "wall" and "time_used" in run and "actions_used" in run:
+                self._snapshot = start, t, a, self.scope.writes
         return t, a
 
-    def _left(self):
-        t, a = self._used()
+    def _room(self, seconds, actions):
+        """Prove a loop reserve without a state trip. Never use estimates for model reports.
+
+        Count even queueing, from BEFORE the state request, plus every local write since.
+        Re-sync periodically (runner timeout) and whenever the bound could refuse a step.
+        """
+        if self._snapshot:
+            start, t, a, writes = self._snapshot
+            elapsed = time.monotonic() - start
+            delta = self.scope.writes - writes
+            if 0 <= elapsed < 20 and 0 <= delta < 8:
+                lt, la = self._left((t + elapsed + 1, a + delta))
+                if lt >= seconds and la >= actions:
+                    return True
+        lt, la = self._left()
+        return lt >= seconds and la >= actions
+
+    def _left(self, used=None):
+        t, a = self._used() if used is None else used
         b = self.spec.budget
         return (float(b["time"]) - t if b.get("time") else math.inf,
                 int(b["actions"]) - a if b.get("actions") else math.inf)
 
-    def _left_text(self):
-        t, a = self._left()
+    def _left_text(self, used=None):
+        t, a = self._left(used)
         return {"seconds": None if math.isinf(t) else round(t), "actions": None if math.isinf(a) else int(a)}
 
     def _later(self, tool):
@@ -426,9 +475,9 @@ class Toolbox:
             later = [s for s in later if s not in ("survey", "inspect")]
         return later
 
-    def _guard(self, tool):
+    def _guard(self, tool, before):
         """None if the budget allows ``tool`` and a safe finish after it, else the refusal result."""
-        left_t, left_a = self._left()
+        left_t, left_a = self._left(before)
         steps = [tool] + self._later(tool)
         need_a = sum(self.est[s][0] for s in steps)
         need_t = sum(self.est[s][1] for s in steps)
@@ -437,15 +486,16 @@ class Toolbox:
         ready = bool(self.inspected and self.inspected.get("ok")
                      and (self.spec.answer_type != "measure" or (self.measured and self.measured["ok"])))
         return {"ok": False, "error": f"budget too low for {tool}: it and a safe finish need about {need_a} "
-                f"actions and {need_t:.0f} s, left {self._left_text()['actions']} actions and "
-                f"{self._left_text()['seconds']} s",
-                "next": ["submit"] if ready else ["give_up_reason"], "left": self._left_text()}
+                f"actions and {need_t:.0f} s, left {self._left_text(before)['actions']} actions and "
+                f"{self._left_text(before)['seconds']} s",
+                "next": ["submit"] if ready else ["give_up_reason"], "left": self._left_text(before)}
 
     def _spent(self, tool, before):
         t, a = self._used()
         dt, da = t - before[0], a - before[1]
         d_a, d_t = ESTIMATE[tool]
         self.est[tool] = (max(da * 1.25, d_a * 0.5), max(dt * 1.25, d_t * 0.5))
+        return self._left_text((t, a))
 
     # ------------------------------------------------------------------ tools
     def _read_task(self):
@@ -459,6 +509,8 @@ class Toolbox:
                "submit_enabled": (not s.scored) or self.allow_scored,
                "next": ["prepare"]}
         if s.answer_type == "measure":
+            if self._cone_task():
+                out.update(next=["measure_cone"], cone=True)
             out["quantity"] = s.quantity
             out["unit"] = s.quantity_unit
         if s.answer_type == "align":
@@ -472,17 +524,17 @@ class Toolbox:
             return {"ok": True, "message": "already prepared", "next": ["survey"], "left": self._left_text()}
         if self.prepare_tries >= 2:
             return self._error("prepare failed twice", ["give_up_reason"])
-        refuse = self._guard("prepare")
+        before = self._used()
+        refuse = self._guard("prepare", before)
         if refuse:
             return refuse
-        before = self._used()
         self.prepare_tries += 1
         self._overview.clear()
         if self._quick_task():
             r = hunt.prepare(self.scope, overview=self._overview, quick=True)
         else:
             r = hunt.prepare(self.scope)
-        self._spent("prepare", before)
+        left = self._spent("prepare", before)
         self.prepared = bool(r.get("ok"))
         out = {"ok": self.prepared, "focus_contrast": round(float(r.get("focus_contrast") or 0), 2),
                "electrons_per_px": r.get("electrons_per_px"), "actions_used": r.get("writes"),
@@ -493,7 +545,7 @@ class Toolbox:
         else:
             out["error"] = "the image is still not usable (no clear focus peak)"
             out["next"] = ["prepare"] if self.prepare_tries < 2 else ["give_up_reason"]
-        out["left"] = self._left_text()
+        out["left"] = left
         return out
 
     def _gap_search(self, frames, keep):
@@ -514,8 +566,7 @@ class Toolbox:
         rejected = getattr(self, "_gap_rejected", [])
 
         def room(n=1, factor=1):
-            seconds, actions = self._left()
-            return actions > 45 and seconds >= 300 + n * (2 + factor * sc.ro["frameTime"])
+            return self._room(300 + n * (2 + factor * sc.ro["frameTime"]), 46)
 
         def record(f, target=None, *, averaged=False):
             scores = {}
@@ -691,16 +742,33 @@ class Toolbox:
         if self.surveyed:
             return {"ok": True, "message": "already surveyed; the list is unchanged", "candidates": self._rows(),
                     "next": ["inspect"], "left": self._left_text()}
-        refuse = self._guard("survey")
+        before = self._used()
+        refuse = self._guard("survey", before)
         if refuse:
             return refuse
-        before = self._used()
         if (self.spec.challenge_id in ("try-hunt-track-short", "try-hunt-track-crack")
-                and isinstance(self.scope.s, FakeSession) and not self.spec.scored):
+                and isinstance(self.scope.s, FakeSession) and not self.spec.scored and "spot" not in self.scope.c):
             from .. import tracks
             self._wire_review = tracks.fake_survey(self.scope, self.spec.challenge_id, self._left)
             self._spent("survey", before)
             self.surveyed = True
+            return dict(self._wire_review)
+        task = self.spec.challenge_id.removeprefix("try-")
+        if task in ("hunt-track-short", "hunt-track-crack"):
+            from ..track_route import Route, Stop
+            route = Route(self.scope, self._left, task.endswith("short"))
+            self.surveyed = True
+            try:
+                sites = route.search()
+                self.cands = {i: dict(rank=z, route=route, xy=xy) for i, (z, xy, _) in enumerate(sites, 1)}
+                rows = [f"{i}: {w:.2f}x{h:.2f} um wire defect SNR {z:.1f}"
+                        for i, (z, _, (w, h)) in enumerate(sites, 1)]
+                self._wire_review = dict(ok=True, frames=route.frames, candidates=rows, suggested=1, next=["inspect"])
+            except Stop as e:
+                self._wire_review = dict(ok=False, message=str(e), next=["give_up_reason"])
+            finally:
+                if self.log:
+                    self.log.event("agent_tracks", **route.report)
             return dict(self._wire_review)
         keep, frames, truncated = [], 0, False
         reserve = {k: v for k, v in self.est.items()}
@@ -719,8 +787,7 @@ class Toolbox:
                           or abs(p[1] - st_["y"]) > h_ / 2 * f.pixel - m_]
             if comb:
                 mosaic_frames.append(f)
-                left_t, left_a = self._left()
-                if left_a < 65 or left_t < 350:
+                if not self._room(350, 65):
                     truncated = True
                     break
                 continue  # no fallback to unrelated survey dust for this single-attempt task
@@ -737,20 +804,19 @@ class Toolbox:
                              "linked": False, "clutter": 0})
             if priority and not unseen and not f.ro.get("charging") and self._clear_target(keep, hints):
                 break
-            left_t, left_a = self._left()
-            if left_a < sum(reserve[s][0] for s in ("inspect", "submit")) + 4 or \
-                    left_t < sum(reserve[s][1] for s in ("inspect", "submit")) + 5:
+            if not self._room(sum(reserve[s][1] for s in ("inspect", "submit")) + 5,
+                              sum(reserve[s][0] for s in ("inspect", "submit")) + 4):
                 truncated = True
                 break
         self._gap_frames = mosaic_frames
         if comb and mosaic_frames and not truncated:
             count, truncated = self._gap_search(mosaic_frames, keep)
             frames += count
-        self._spent("survey", before)
+        left = self._spent("survey", before)
         self.surveyed = True
         self._make_candidates(keep)
         out = {"ok": bool(self.cands), "frames": frames, "candidates": self._rows(),
-               "next": ["inspect"] if self.cands else ["give_up_reason"], "left": self._left_text()}
+               "next": ["inspect"] if self.cands else ["give_up_reason"], "left": left}
         if self.cands:
             if self.suggest:
                 out["suggested"] = next(iter(self.cands))
@@ -778,7 +844,19 @@ class Toolbox:
                                ["inspect another candidate", "give_up_reason"])
         if self.failed >= MAX_FAILED:
             return self._error(f"{self.failed} inspections failed; stop here", ["give_up_reason"])
-        refuse = self._guard("inspect")
+        if "route" in self.cands[candidate_id]:
+            from ..track_route import Stop
+            c = self.cands[candidate_id]
+            self.tried.add(candidate_id)
+            self.inspected = None
+            try:
+                self.inspected = dict(c["route"].confirm(c["xy"]), id=candidate_id)
+                return dict(self.inspected)
+            except Stop as e:
+                self.failed += 1
+                return dict(ok=False, rejected=True, error=str(e), next=["inspect another candidate"])
+        before = self._used()
+        refuse = self._guard("inspect", before)
         if refuse:
             return refuse
         fits, why, better = self._fit(candidate_id)       # judged from the survey, before spending any action
@@ -789,7 +867,6 @@ class Toolbox:
                     "error": "wrong object for this task: " + why,
                     "checks": {"matches_task_words": False}, "left": self._left_text(),
                     "next": ["inspect another candidate", "give_up_reason"]}
-        before = self._used()
         cand = self.cands[candidate_id]
         self.tried.add(candidate_id)
         src = cand["cand"].sources[0] if cand["cand"].sources else ""
@@ -818,9 +895,9 @@ class Toolbox:
             info["stage"], report = drift.zero_drift(rows, info["stage"])
             if self.log:
                 self.log.event("agent_drift", **report)
-        self._spent("inspect", before)
+        left = self._spent("inspect", before)
         info["id"] = candidate_id
-        info["left"] = self._left_text()
+        info["left"] = left
         self.inspected = info if info["ok"] else dict(info, ok=False)
         if info["ok"]:
             self.inspected.update(id=candidate_id)
@@ -851,20 +928,20 @@ class Toolbox:
             return self._error(f"measuring {want} is not supported yet", ["give_up_reason"])
         if want and want in KINDS and kind != want:
             return self._error(f"the task asks for {want}, not {kind}", [f"measure with kind={want}"])
-        refuse = self._guard("measure")
+        before = self._used()
+        refuse = self._guard("measure", before)
         if refuse:
             return refuse
         if self.measure_tries >= 3:
             return self._error("measure failed three times", ["give_up_reason"])
         self.measure_tries += 1
-        before = self._used()
         res = self._measure_diameter() if kind == "diameter" else self._measure_side()
         if res.get("ok") and kind == "diameter":       # raw_m is what the edge fit gave: calibration scripts use it
             res["raw_m"] = res["value_m"]
             res["value_m"] *= DIAMETER_CORRECTION
             res["value_um"] = round(res["value_m"] * 1e6, 3)
-        self._spent("measure", before)
-        res.update(kind=kind, left=self._left_text())
+        left = self._spent("measure", before)
+        res.update(kind=kind, left=left)
         self.measured = res
         if res["ok"]:
             res["next"] = ["submit"]
@@ -911,7 +988,11 @@ class Toolbox:
             self.submitted = answer
             self.verdict = sc.submit_here()
         else:
-            answer = {"value": float(self.measured["value_m"])}
+            if self._cone_task():
+                if not self.measured.get("relative", math.inf) <= .08 or min(self._left()) < 1:
+                    return self._error("cone uncertainty or budget", ["give_up_reason"])
+                sc._check_alarm()
+            answer = {"value": float(self.measured["value_rad" if self._cone_task() else "value_m"])}
             self.submitted = answer
             self.verdict = sc.submit_value(answer["value"])
         if self.log:
@@ -1041,6 +1122,8 @@ class Toolbox:
         """(fits, reason, better id): does this candidate match the task words, compared with the other candidates?
         The same judgement the prompt asks the model to make, done in code so that a wrong pick is caught."""
         c, w = self.cands[cid], self.words
+        if "route" in c:
+            return True, "", None
         if _region_task(self._desc()) and not _from_region(c["cand"]):
             # Live 2026-12-16: after the square (or crack) failed, a bright dot and the pad itself passed every check
             # and were submitted. With nothing from the region detector at all, the generic list stays usable.
@@ -1286,8 +1369,7 @@ class Toolbox:
         for i, mag in enumerate(plan):
             if self.charge_steps > steps_before and len(plan) < len(mags) + 5:
                 plan += [mag_final] * 2              # the image drifts while the charge goes: two more tries
-            left_t, left_a = self._left()
-            if left_a < self.est["submit"][0] + 1:
+            if not self._room(0, self.est["submit"][0] + 1):
                 return fail("budget ran out while centring", next=["give_up_reason"])
             frame = self._grab(stageX=x, stageY=y, mag=mag)
             found = self._pick(frame, expected, loose=i > 0)
@@ -1307,8 +1389,8 @@ class Toolbox:
                 if gap:
                     sharp, focused = self._gap_focus(), True
                     if not sharp:
-                        return fail("no true focus found on this object", next=["inspect another candidate",
-                                                                                "give_up_reason"])
+                        return fail("gap focus or stigmator correction was not verified",
+                                    next=["inspect another candidate", "give_up_reason"])
                 else:
                     with_rs = optics.focus(self, size_px)
                     contrast, focused = with_rs[1], True
@@ -1431,7 +1513,8 @@ class Toolbox:
             return actions > writes + 12 and seconds > 45 + (writes + 4) * each
 
         # Live gain is weak (~180 um/unit); a .01 trial is below shot noise.
-        fixed = gaps.correct_stigmator(sc, look, f0, trial=.12, room=room, average=True)
+        prior = np.array(gaps.STIG_PRIOR) * (float(sc.ro["stage"]["wd"]) / gaps.STIG_PRIOR_WD) ** 2
+        fixed = gaps.correct_stigmator(sc, look, f0, trial=.12, room=room, average=True, prior=prior)
         sc.set(focus=f0)
         how = "shape" if f0 == best[0] else "surface"
         if fixed["ok"] and fixed.get("pairs") and fixed.get("residual", 1) < .25 and room(9):
@@ -1449,7 +1532,9 @@ class Toolbox:
         if self.log:
             self.log.event("agent_gap_stig", **fixed, focus=sc.c["focus"], focus_from=how,
                            focus_um=round((sc.c["focus"] - surface + gaps.SURFACE_OFFSET) * 1e6, 1))
-        return True
+        # A shape-based focus estimate does not correct astigmatism. The scored
+        # Dec 17 run rejected this fallback despite passing local centring and size checks.
+        return fixed["ok"] or not self.spec.scored
 
     def _gap_final(self, frame, at):
         """Zoom until even a 0.3 um particle spans 15 px (live: 'target too small in the image' at 40 nm/px) and centre."""

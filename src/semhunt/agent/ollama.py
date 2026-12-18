@@ -11,7 +11,7 @@ class OllamaModel:
 
     def __call__(self, messages, tools):
         body = {"model": self.model, "messages": messages, "tools": tools, "stream": False, "think": self.think,
-                "options": {"temperature": self.temperature, "num_ctx": self.num_ctx}}
+                "keep_alive": "30m", "options": {"temperature": self.temperature, "num_ctx": self.num_ctx}}
         r = self.client.post("/api/chat", json=body)
         r.raise_for_status()
         msg = r.json().get("message", {})

@@ -133,15 +133,21 @@ estimating clearance. A touch alarm
 stops operation.
 
 29
-00:01:35,400 --> 00:01:39,640
-So far, five scored tasks are
-solved, for 3631 points. Charging
+00:01:35,400 --> 00:01:39,760
+Five scored tasks are solved, for
+3631 points. Our scored gap particle
 
 30
-00:01:39,640 --> 00:01:42,320
-samples shift the image, and we now
+00:01:39,760 --> 00:01:44,480
+was refused as not sharp: its beam
+was twice as astigmatic as in
 
 31
-00:01:42,320 --> 00:01:47,560
-correct for that too. The wire and
-pillar tasks are still open.
+00:01:44,480 --> 00:01:48,800
+practice. Charging samples shift the
+image, and we now correct for that
+
+32
+00:01:48,800 --> 00:01:52,680
+too. The wire and pillar tasks are
+still open.

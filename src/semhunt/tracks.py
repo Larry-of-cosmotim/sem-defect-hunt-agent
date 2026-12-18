@@ -138,7 +138,7 @@ def _shared_seam(a, left, right, i, x, n, sign, contrast, noise):
     return False
 
 
-def _bands(a, pixel, bridge):
+def _bands(a, pixel, bridge, fine=False):
     """Rows across wires. Fit consecutive equal pitches, half-prominence edges."""
     p = ndimage.gaussian_filter1d(a.mean(1), max(.6, .07e-6 / pixel))
     noise = np.median(abs(np.diff(a, axis=1))) / .954
@@ -147,14 +147,14 @@ def _bands(a, pixel, bridge):
     # A gap is a trough and an intact wire is a peak.
     sign = 1 if bridge else -1
     peaks, props = find_peaks(-sign*p, prominence=max(noise*.25, 5*noise/np.sqrt(a.shape[1])),
-                              distance=max(1, .45e-6/pixel))
+                              distance=max(1, (.29e-6 if fine else .45e-6)/pixel))
     if len(peaks) < 4:
         return
     _, _, left, right = peak_widths(-sign*p, peaks)
     # On flat metal the brightest row wanders across the wire with noise.
     centres = peaks if bridge else (left+right)/2
     pitch = np.median(np.diff(centres))
-    if not .45e-6 <= pitch*pixel <= 8e-6:
+    if not (.32e-6 if fine else .45e-6) <= pitch*pixel <= 8e-6:
         return
     for i in range(1, len(peaks)-1):
         # Uneven routing in the short close-ups: a regular gap can
@@ -164,18 +164,26 @@ def _bands(a, pixel, bridge):
             continue
         lo, hi = int(np.ceil(left[i])), int(np.floor(right[i]))+1
         width = hi-lo
-        if not max(4, .18*pitch) <= width <= .8*pitch:
+        if not max(3 if fine else 4, .18*pitch) <= width <= .8*pitch:
             continue
         side = max(2, int(.2*(pitch-width)))
         if lo-side < 0 or hi+side > len(a):
             continue
         core = a[lo:hi]
         flanks = np.stack([a[lo-side:lo].mean(0), a[hi:hi+side].mean(0)])
-        baseline = core.mean(1, keepdims=True)
+        baseline = np.median(core, axis=1, keepdims=True) if fine else core.mean(1, keepdims=True)
         contrast = sign*(flanks.mean(1)-baseline.mean())
         if contrast.min() < .2*noise:
             continue
         residual = sign*(core-baseline)
+        if fine:
+            # Remove common longitudinal variation on neighbouring pitches.
+            neighbours = []
+            for k in range(max(0, i-2), min(len(peaks), i+3)):
+                if k != i:
+                    block = a[int(left[k]):int(right[k])+1].mean(0)
+                    neighbours.append(block-np.median(block))
+            residual -= sign*np.median(neighbours, axis=0)
         trace = residual.mean(0)
         spans = (.4, .8, 1.2, 1.6, 2.0, 2.4) if bridge else (.2, .4, .6, .8, 1.2, 1.6, 2.0)
         for n in sorted(set(max(3, round(k*width)) for k in spans)):
@@ -183,7 +191,7 @@ def _bands(a, pixel, bridge):
                 continue
             avg = ndimage.uniform_filter1d(trace, n)
             sigma = max(noise/np.sqrt(width*n), np.median(abs(avg-np.median(avg)))/.6745)
-            for j in find_peaks(avg, height=max(9*sigma, .78*contrast.mean()), distance=n)[0]:
+            for j in find_peaks(avg, height=max((6 if fine else 9)*sigma, .78*contrast.mean()), distance=n)[0]:
                 x = j-n//2
                 if x < n or x+2*n > len(trace):
                     continue
@@ -214,13 +222,13 @@ def _bands(a, pixel, bridge):
                        float(min(1, snr/15, edge/contrast.mean())))
 
 
-def _hits(img, pixel, bridge, *, axis=None):
+def _hits(img, pixel, bridge, *, axis=None, fine=False):
     a = np.asarray(img, dtype=float)
     hits = []
     for transpose, data in enumerate((a, a.T)):
         if axis is not None and axis != "XY"[transpose]:
             continue
-        for row, col, w, n, snr, confidence in _bands(data, pixel, bridge):
+        for row, col, w, n, snr, confidence in _bands(data, pixel, bridge, fine):
             u, v, dx, dy = (row, col, w, n) if transpose else (col, row, n, w)
             hits.append(WireHit(u, v, (dx*pixel*1e6, dy*pixel*1e6), snr, confidence))
     distinct = []

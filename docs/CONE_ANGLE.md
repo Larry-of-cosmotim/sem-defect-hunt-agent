@@ -528,3 +528,73 @@ axis profiles, not a PSF measurement or a bound for all 2D detectors.
 No calibrated wall contrast/PSF or identified top and base; cannot
 certify 5% uncertainty or 10% accuracy. Reassess mixed harmonics and
 edge physics after verified correction. No answer path enabled.
+
+## 2026-12-17 cone3 — offline only; not scored-ready
+
+092446 did not hit a 0.5 control limit. The first focus scan measured
+10.54376 and 10.72425 mm (180.49 µm split). At their midpoint the two
+peaks were 1.1 and 1.6. Even the best first-round trial (+0.2 Y) only
+reached 2.9 and 2.4. The objective set every product to zero below
+3 on either axis; no trial could win. The next two scans failed to
+bracket both lines; the last split was still 172.93 µm. Baseline
+restoration was inevitable.
+
+The flat agent now levels only, locks the verified pose and WD, prepares
+on the disc, takes one overview at 100×, then jumps to the square at
+2200× BSE after reducing current. No square retries at low mag. Stop
+on charging, missing charging flag, touch alarm or loss of pose.
+No approach or positive tilt in the agent, bracket or collector CLI.
+At 2200× cap 0.00035 C/m²/s; later 0.0007. Search a ring of eight
+control offsets, radius clamp(split/360 µm, 0.36, 0.65), plus origin,
+using both peaks at midpoint ±18 µm. Refine with ±0.18 and ±0.10
+parabolic fits on each axis, max displacement 0.9 per control.
+Verify on an independent 11-frame scan. Require a weighted log-parabola
+on each direction, estimated split + 2 standard errors <10 µm, and
+preserved midpoint product. A single split does not prove isotropic blur.
+
+Flat avoids subtracting 257 nm of height parallax, focus variation
+and far-side occlusion. Register each 9300× scan by two continuous
+phases of the known rotated 770 nm lattice. Fold into 96×96 bins and
+save cell.npy. Fit complex harmonics to a pair of nested uniform disks
+with independent signed contrasts, Gaussian PSF and bin aperture.
+Angle = atan((base radius − top radius)/600 nm). Check both possible
+centres, residual, physical radii, blur, and independent temporal halves.
+Relative uncertainty proxy = max(2×local width SE/width, half-burst
+discrepancy, 2.5% floor); raise to ≥15% if width <58 nm or <2.5σ blur.
+Reject above 8%. This is conditional on the model, NOT a calibrated CI.
+
+Offline reproduction: HF_HUB_OFFLINE=1 uv run --extra vision python scripts/sim_cone.py
+Eight cases per angle: 15/30 nm Gaussian sigma, 40/200 total incident
+electrons per pixel over four frames, yields background/top/wall
+0.50/0.75/(0.85 or 1.05), Poisson counts, 160 nm top radius, random
+translations, ~230 pillars/frame. Tilt comparison: optimistic isolated
+projected front meridian, known direction, 200 independent pillars,
+three yields and two blurred steps, with or without 5 nm differential
+edge bias. No claim that real yields, registration or PSF match.
+
+Degrees:                  2     3     4     5     6     8    10    12    15
+Flat max error %, raw:   76    77    12    28   7.1   1.1   .51   .50   .28
+Flat accepted / 8:        0     0     0     0     4     8     8     8     8
+Tilt max error %:        30    20    16    13    12   9.1   7.0   5.3   3.8
+Tilt +5 nm max %:        37    25    19    15    13  10.0   7.9   6.4   5.0
+
+None of 36 accepted flat cases missed 10%; selection thresholds tuned
+on this grid. Neither geometry demonstrated reliable 2–5° recovery.
+Initial ungated fit had bad accepts at 2° and 5°. No real resolved
+flat BSE wall yet. Saved 092446 tilted burst rejected. Unknown model
+bias, taper distribution, PSF, charging and flat survey success remain.
+A weak or invisible wall may make the angle unidentifiable.
+
+Practice commands (run separately on a live runner, never offline):
+- HF_HUB_OFFLINE=1 uv run --extra vision semhunt agent try-hunt-cone-angle --scripted --restart
+- HF_HUB_OFFLINE=1 uv run --extra vision python scripts/bracket_size.py try-hunt-cone-angle --restart
+- Omit --restart on the second command to summarize prior probes only.
+The second command uses up to three low probes, stopping on acceptance;
+assumes constant multiplicative bias and that the raw estimate passes.
+Do not apply that inferred correction without independent validation.
+A refused bracket measurement sends no probes and can leave a practice
+slot open. Allow for the server timeout. As with other tasks, the
+existing scored gate is unchanged. Budget estimate ~110–130 writes,
+210–260 s server from 092446's 112 writes, 209.8 s / 101 scans and
+the added pairs minus the intermediate burst. Hard acquisition limits
+140 writes, 515 wall seconds. Server and wall clocks need not agree.

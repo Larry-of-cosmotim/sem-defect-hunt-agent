@@ -19,7 +19,11 @@ class ScriptedModel:
         name, r = results[-1]
         task = next((x for n, x in results if n == "read_task"), {})
         if name == "read_task":
-            return call("prepare")
+            return call("measure_cone" if r.get("cone") else "prepare")
+        if name == "measure_cone":
+            if r.get("ok"):
+                return call("submit", candidate_id=r["id"])
+            return call("give_up_reason", text=r.get("error", "unverified angle"))
         if name == "prepare":
             return call("survey") if r.get("ok") else call("prepare")
         if name == "survey":

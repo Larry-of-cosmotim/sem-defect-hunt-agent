@@ -18,6 +18,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--offsets", type=float, nargs=3, default=[0, -12, 12], help="um from the fitted focus, one per answer")
     ap.add_argument("--pixel", type=float, default=None, help="final pixel in nm (default: the tools' choice)")
+    ap.add_argument("--stig", type=float, nargs=2, help="start values of stigX, stigY, to test a stronger astigmatism")
     a = ap.parse_args()
     c = from_env()
     d = c.challenge(TASK)
@@ -27,6 +28,8 @@ def main():
     (log.dir / "brief.json").write_text(json.dumps(d, indent=2))
     print(log.dir, flush=True)
     sc = Scope(s, log)
+    if a.stig:
+        sc.set(stigX=a.stig[0], stigY=a.stig[1])
     tb = Toolbox(sc, d, log)
     try:
         for name in ("read_task", "prepare", "survey"):

@@ -104,11 +104,13 @@ def prepare(scope, target_e=40.0, focus_mag=300, rsize=50, z_min=6.0, *, overvie
     move = {"stageX": x, "stageY": y}
     if "mag" in scope.limits:
         move["mag"] = float(focus_mag)
-    scope.set(**move)
-    _stop_charging(scope, notes)                       # backup for an instrument that lists no BSE at the start
+    if scope.ro.get("charging"):  # preserve the original recovery order
+        scope.set(**move)
+        _stop_charging(scope, notes)
+        move = None
     scan = {k: c[k] for k in ("reduced", "rsize") if k in c}
     start_levels = {k: c[k] for k in ("contrast", "brightness") if k in c}
-    with tune.small_scan(scope, rsize):               # one reduced scan for both: no write in between
+    with tune.small_scan(scope, rsize, move=move):               # one reduced scan for both: no write in between
         levels = tune.auto_levels(scope, rsize=rsize)
         if not levels:
             # A flat window (one plain pad) asks for a huge gain that clips everything brighter than itself, so the

@@ -109,3 +109,24 @@ def test_saved_stripe_direction(run, index, dominant):
         ro = next(e["readouts"] for e in map(json.loads, stream) if e.get("file") == name)
     q = cone.pillar_peaks(Frame(np.asarray(Image.open(folder/name)), ro))
     assert q[dominant] > 70 and q[1-dominant] < 10
+
+
+def test_wide_split():
+    controls = dict(focus=.010, stigX=0., stigY=0.)
+    scope = SimpleNamespace(c=controls, set=controls.update,
+                            limits={k: dict(min=-1, max=1) for k in controls})
+    rng = np.random.default_rng(12)
+
+    def grab(mag, **kw):
+        controls.update(kw)
+        d = (controls["focus"]-.010)*1e6
+        x, y = controls["stigX"]-.4, controls["stigY"]-.3
+        split = 180*(.8*x+.6*y)
+        loss = (180*(.6*x-.8*y)/50)**2
+        q = 50*np.exp(-((d+np.array([split, -split]))/48)**2-loss)
+        return dict(peaks=abs(q+rng.normal(size=2)).tolist())
+
+    first = grab(2200)
+    collector._optics(scope, grab, 2200, first, True)
+    assert first["line_search"]["ok"]
+    assert controls == pytest.approx(dict(focus=.010, stigX=.4, stigY=.3), abs=.03)

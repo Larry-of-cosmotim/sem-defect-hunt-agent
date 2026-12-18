@@ -4,6 +4,10 @@ import math
 from semhunt import regions, signal, survey, tune
 
 SEARCH_MAG = 1400               # 0.089 um/px: a 0.5 um particle is 5.6 px across
+# Stigmator change / first pair (um^2) at focus +-40 um and a working distance of 10.96 mm: 21 live corrections, rms error 0.03
+# (2026-12-17). The pair grows with the beam angle squared, so it scales with 1 / wd^2. The scored sample needed about twice the
+# usual change; the blind trial steps saw no response there and gave up ("target not sharp").
+STIG_PRIOR, STIG_PRIOR_WD = ((9.0, 0.0), (0.0, -8.9)), 10.96e-3
 SURFACE_OFFSET = -84e-6         # m, true focus minus wd on the MEMS sensor: midway between the line foci of 22 runs
 LINE_FOCUS = 40e-6              # m from there: the sweep found a line focus (they lie about 76 um away)
 MIN_SEARCH_MAG = 1000           # 0.124 um/px: 4 px across, not lower
@@ -228,7 +232,7 @@ def joint_focus(look, centre, step=26e-6):
     return dict(out, ok=True, focus=centre+shift)
 
 
-def correct_stigmator(scope, look, focus, offset=40e-6, trial=.01, room=lambda writes: True, average=False):
+def correct_stigmator(scope, look, focus, offset=40e-6, trial=.01, room=lambda writes: True, average=False, prior=None):
     """Null the astigmatism on the particle itself. Frames at focus +- offset: the difference of their (p, q) is
     proportional to the stigmator error (see stig.py). One trial step of stigX and one of stigY calibrate the 2 x 2 gain.
     Kept only if a check pair confirms it. Returns a dict for the log; the old values stay after any failure."""
@@ -268,39 +272,53 @@ def correct_stigmator(scope, look, focus, offset=40e-6, trial=.01, room=lambda w
     if base is None:
         return stop("particle lost off focus")
     size = float(np.hypot(*base))
-    gain, tries = np.zeros((2, 2)), 0
-    for i in range(2):
-        while True:                                    # the strength is unknown: grow or shrink the step until it tells
-            tries += 1
-            if not room(8):
-                return stop("budget")
-            if tries > 6:
-                return stop("no usable trial step")
-            step = np.zeros(2)
-            step[i] = trial if start[i] + trial <= hi[i] else -trial
-            write(start + step)
-            m = pair()
-            change = None if m is None else float(np.hypot(*(m - base)))
-            if change is None:
-                trial /= 4
-            elif change < .25 * size and trial < .15:
-                trial *= min(4., max(2., .6 * size / max(change, 1e-6)))
-            else:
-                break
-        gain[:, i] = (m - base) / step[i]
+    first = None
+    if prior is not None and room(12):                 # known response: jump at once, keep it when the split falls by half
+        guess = np.clip(start + np.asarray(prior, dtype=float) @ base, lo * .97, hi * .97)
+        write(guess)
+        m = pair(average)
+        out["prior"] = None if m is None else round(float(np.hypot(*m)) / max(size, 1e-12), 3)
+        if m is not None and np.hypot(*m) < .5 * size:
+            first, gain = (m, guess), -np.linalg.inv(np.asarray(prior, dtype=float))
+    if first is None:
+        gain, tries = np.zeros((2, 2)), 0
+        for i in range(2):
+            while True:                                    # the strength is unknown: grow or shrink the step until it tells
+                tries += 1
+                if not room(8):
+                    return stop("budget")
+                if tries > 6:
+                    return stop("no usable trial step")
+                step = np.zeros(2)
+                step[i] = trial if start[i] + trial <= hi[i] else -trial
+                write(start + step)
+                m = pair()
+                change = None if m is None else float(np.hypot(*(m - base)))
+                if change is None:
+                    trial /= 4
+                elif change < .25 * size and trial < .15:
+                    trial *= min(4., max(2., .6 * size / max(change, 1e-6)))
+                else:
+                    break
+            gain[:, i] = (m - base) / step[i]
     if np.linalg.cond(gain) > 8:
         return stop("stigmator response unclear")
     if size < 1e-8:
         return stop("no measurable astigmatism")
     best, left, at = None, base, start
+    if first is not None:
+        left, at = first
+        best = (float(np.hypot(*left)), at)
     for _ in range(6):
+        if best is not None and best[0] < .04 * size:
+            break
         jump = -np.linalg.solve(gain, left)
         if not room(4):
             if best is None:
                 return stop("budget")
             break
         # Live corrections need 0.36 to 0.55 of the control's range of +-1: a limit of 0.5 here stopped three runs at 7 to 14 %.
-        if np.abs(at + jump - start).max() > .9 or np.any(at + jump < lo) or np.any(at + jump > hi):
+        if np.abs(at + jump - start).max() > 1.2 or np.any(at + jump < lo) or np.any(at + jump > hi):
             break
         previous = left
         at = at + jump
